@@ -1052,13 +1052,13 @@ var NODES = [
     perm:'Costing 报表查看', perm_en:'Costing report view access',
     purpose:'查询 consumption、GR、产品外部价和标准价差。',
     purpose_en:'Query consumption, GR, and the gap between external price and standard price.',
-    path:'mail', mail:'jinjin.ma@se.com',
-    who:'Maisie Ma 审批：jinjin.ma@se.com，抄送 Yuxuan Zhang', who_en:'Maisie Ma approves: jinjin.ma@se.com, cc Yuxuan Zhang',
-    fill:'收件人：Maisie Ma，抄送 Yuxuan Zhang', fill_en:'To: Maisie Ma, cc Yuxuan Zhang',
+    path:'mail', mail:'pengcheng-gary.li@se.com',
+    who:'发给 pengcheng-gary.li@se.com 审批，抄送自己的 line manager', who_en:'Email pengcheng-gary.li@se.com for approval, cc your line manager',
+    fill:'收件人：pengcheng-gary.li@se.com，抄送自己的 line manager（手动添加）', fill_en:'To: pengcheng-gary.li@se.com, cc your line manager (add manually)',
     tag:'consumption / GR', tag_en:'Consumption / GR',
     sysLabel:'网盘地址', sysLabel_en:'Shared drive path',
-    steps:['发邮件给 Maisie Ma 审批，抄送 Yuxuan Zhang；模板按通行证 HFM code 自动带出 Plant code（如 CN0301 → SSPA），并附网盘地址（按工厂判断 MTS-MTO / MTO-CTO，拼到工厂文件夹）'],
-    steps_en:['Email Maisie Ma for approval, cc Yuxuan Zhang; the template fills in the Plant code from your HFM code on the pass (e.g. CN0301 → SSPA) and attaches the shared drive path (MTS-MTO / MTO-CTO by plant, down to the plant folder)'] },
+    steps:['发邮件给 pengcheng-gary.li@se.com 审批，抄送自己的 line manager（手动添加抄送）；模板按通行证 HFM code 自动带出 Plant code（如 CN0301 → SSPA），并附网盘地址（按工厂判断 MTS-MTO / MTO-CTO，拼到工厂文件夹）'],
+    steps_en:['Email pengcheng-gary.li@se.com for approval, cc your line manager (add the cc manually); the template fills in the Plant code from your HFM code on the pass (e.g. CN0301 → SSPA) and attaches the shared drive path (MTS-MTO / MTO-CTO by plant, down to the plant folder)'] },
   { id:'dss', no:13, stage:1, mascot:'prism', title:'DSS', title_en:'DSS',
     perm:'备品备件价格查看', perm_en:'Spare parts price view access',
     purpose:'查工厂备品备件价格的网站（GSC China SCP Decision Support System）。',
@@ -1241,7 +1241,8 @@ function templateText(n){
   var title = nf(n,'title'), perm = nf(n,'perm');
   if (isMail(n)) {
     var m = mailParts(n);
-    return (lang === 'en' ? 'To: ' : '收件人：') + (m.to || nf(n,'who')) + '\n' +
+    var ccLine = (n.id === 'auto-aoc') ? ((lang === 'en') ? 'Cc: your line manager (add manually)\n' : '抄送：自己的 line manager（手动添加）\n') : '';
+    return (lang === 'en' ? 'To: ' : '收件人：') + (m.to || nf(n,'who')) + '\n' + ccLine +
       (lang === 'en' ? 'Subject: ' : '主题：') + m.subject + '\n\n' + m.body;
   }
   /* MDM 模板同步系统入口链接（与关卡 sys 同源，改一处两处一致） */
