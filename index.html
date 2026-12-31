@@ -918,12 +918,12 @@ var NODES = [
     purpose_en:'Automated month-end closing platform, usually used on the last day of the month.',
     path:'both', mail:'yuping.zou@se.com',
     who:'line manager 邮件审批（yuping.zou@se.com）', who_en:'Line manager email approval (yuping.zou@se.com)',
-    fill:'Ticket 类别：MEC（ServiceNow）', fill_en:'Ticket category: MEC (ServiceNow)',
+    fill:'Ticket：module 选 Auth - Access and Report Tree issue，类型 Other issue；描述写 SESA 号 + plant code + Fiori 网站链接（不少于 50 词）', fill_en:'Ticket: module Auth - Access and Report Tree issue, type Other issue; description with SESA ID + plant code + Fiori site link (at least 50 words)',
     tag:'月结结账', tag_en:'Month-end closing',
     apply:'https://schneider.service-now.com/supportatschneider/?id=sc_cat_item&sys_id=8c4430921b50c55001e8c9d1604bcb6d', applyLabel:'ServiceNow 提 Ticket（MEC）', applyLabel_en:'Raise a ServiceNow ticket (MEC)',
     sys:'https://pfrweb.cn.schneider-electric.com/sap/bc/ui2/flp/FioriLaunchpad.html?sap-client=800&sap-language=EN#Shell-home', sysLabel:'MEC 系统入口（Fiori Launchpad）', sysLabel_en:'MEC system (Fiori Launchpad)',
-    steps:['先请 line manager 邮件审批','再到 ServiceNow 提交 Ticket，申请 MEC closing、锁 Job、锁 ID'],
-    steps_en:['Get line manager approval by email first','Then raise a ServiceNow ticket for MEC closing, lock Job and lock ID'] },
+    steps:['先请 line manager 邮件审批','打开下方 ticket 链接（相同链接）提 ticket，SAP China Issue 表单 module 选 Auth - Access and Report Tree issue、问题类型选 Other issue','描述写 SESA 号 + 对应工厂 plant code + Fiori 网站链接（MEC 系统入口），不少于 50 词，复制下方模板粘贴即可'],
+    steps_en:['Get line manager approval by email first','Open the ticket link below (same link); on the SAP China Issue form select module Auth - Access and Report Tree issue and issue type Other issue','In the description include your SESA ID + plant code + Fiori site link (MEC system), at least 50 words — copy the template below'] },
   { id:'mdg', no:10, stage:0, mascot:'robot', title:'MDG', title_en:'MDG',
     perm:'建料权限', perm_en:'Material creation access',
     purpose:'建料系统（成品、半成品、原材料）：新建料 & 更新老料。',
@@ -1243,8 +1243,14 @@ function templateText(n){
   if (isMail(n)) {
     var m = mailParts(n);
     var ccLine = (n.id === 'auto-aoc') ? ((lang === 'en') ? 'Cc: your line manager (add manually)\n' : '抄送：自己的 line manager（手动添加）\n') : '';
+    var mecTicket = '';
+    if (n.id === 'mec') {
+      mecTicket = (lang === 'en'
+        ? '\n\n--- ServiceNow ticket (same link) ---\nModule: Auth - Access and Report Tree issue\nIssue type: Other issue\nDescription (at least 50 words): I am a colleague in the Costing Team and I would like to request MEC access for month-end closing activities, including MEC closing, lock Job and lock ID functions, so that I can support the monthly closing process for my plant on the last day of each month. My SESA ID is ' + p.sesa + ', my plant code is ' + autoAocPlantText() + ', and the Fiori site link is ' + n.sys + '. Please help grant this access. Thank you very much for your support.'
+        : '\n\n--- ServiceNow Ticket（相同链接）---\nModule：Auth - Access and Report Tree issue\n问题类型：Other issue\n描述（不少于 50 词，复制粘贴）：I am a colleague in the Costing Team and I would like to request MEC access for month-end closing activities, including MEC closing, lock Job and lock ID functions, so that I can support the monthly closing process for my plant on the last day of each month. My SESA ID is ' + p.sesa + '（SESA 号），my plant code is ' + autoAocPlantText() + '（对应工厂 plant code），and the Fiori site link is ' + n.sys + '（Fiori 网站链接）. Please help grant this access. Thank you very much for your support.');
+    }
     return (lang === 'en' ? 'To: ' : '收件人：') + (m.to || nf(n,'who')) + '\n' + ccLine +
-      (lang === 'en' ? 'Subject: ' : '主题：') + m.subject + '\n\n' + m.body;
+      (lang === 'en' ? 'Subject: ' : '主题：') + m.subject + '\n\n' + m.body + mecTicket;
   }
   /* MDM 模板同步系统入口链接（与关卡 sys 同源，改一处两处一致） */
   var sysLine = (n.id === 'mdm' && n.sys) ? '\n' + (lang === 'en' ? 'MDM system: ' : 'MDM 系统入口：') + n.sys : '';
@@ -1279,7 +1285,7 @@ function templateHtml(n){
   var html = esc(templateText(n));
   var fills = [p.sesa, p.email, p.factory];
   if (n.id === 'auto-aoc') { fills.unshift(autoAocInfo().path); fills.push(autoAocPlantText()); }
-  if (n.id === 'fiori') fills.push(autoAocPlantText());
+  if (n.id === 'fiori' || n.id === 'mec') fills.push(autoAocPlantText());
   fills.forEach(function(v){
     html = html.split(esc(v)).join('<span class="fill">' + esc(v) + '</span>');
   });
